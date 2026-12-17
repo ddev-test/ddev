@@ -70,46 +70,46 @@ func DocsURL(page string) string {
 var WebImg = "ddev/ddev-webserver"
 
 // WebTag defines the default web image tag
-var WebTag = "ec201988e7" // 20261023_stasadev_webserver_permissions-ec201988e7
+var WebTag = "1ca4ec18d7" // 20261214_release_trial-1ca4ec18d7
 
 // WebTagBranch is the branch WebTag's content was built from.
-var WebTagBranch = "20261023_stasadev_webserver_permissions"
+var WebTagBranch = "v1.110.1"
 
 // DBImg defines the default db image used for applications.
 var DBImg = "ddev/ddev-dbserver"
 
 // BaseDBTag is the main tag, DBTag is constructed from it
-var BaseDBTag = "6741668817" // 20261120_stasadev_v1.25.6_images-6741668817
+var BaseDBTag = "9f5acb6151" // 20261214_release_trial-9f5acb6151
 
 // BaseDBTagBranch is the branch BaseDBTag's content was built from.
-var BaseDBTagBranch = "v1.25.6"
+var BaseDBTagBranch = "v1.110.1"
 
 // TraefikRouterImage is image for router
 var TraefikRouterImage = "ddev/ddev-traefik-router"
 
 // TraefikRouterTag is traefik router tag
-var TraefikRouterTag = "5c29f160d7" // 20261127_stasadev_traefik_3_8-5c29f160d7
+var TraefikRouterTag = "e4408a39ca" // 20261214_release_trial-e4408a39ca
 
 // TraefikRouterTagBranch is the branch TraefikRouterTag's content was built from.
-var TraefikRouterTagBranch = "20261127_stasadev_traefik_3_8"
+var TraefikRouterTagBranch = "v1.110.1"
 
 // SSHAuthImage is image for agent
 var SSHAuthImage = "ddev/ddev-ssh-agent"
 
 // SSHAuthTag is ssh-agent auth tag
-var SSHAuthTag = "6fa4da3a4c" // 20261120_stasadev_v1.25.6_images-6fa4da3a4c
+var SSHAuthTag = "be724e777f" // 20261214_release_trial-be724e777f
 
 // SSHAuthTagBranch is the branch SSHAuthTag's content was built from.
-var SSHAuthTagBranch = "v1.25.6"
+var SSHAuthTagBranch = "v1.110.1"
 
 // XhguiImage is image for xhgui
 var XhguiImage = "ddev/ddev-xhgui"
 
 // XhguiTag is xhgui tag
-var XhguiTag = "796a7597fd" // 20261216_rfay_xhgui_0_26-796a7597fd
+var XhguiTag = "45ba70be6d" // 20261214_release_trial-45ba70be6d
 
 // XhguiTagBranch is the branch XhguiTag's content was built from.
-var XhguiTagBranch = "20261216_rfay_xhgui_0_26"
+var XhguiTagBranch = "v1.110.1"
 
 // UtilitiesImage is used in bash scripts
 var UtilitiesImage = "ddev/ddev-utilities:latest"
