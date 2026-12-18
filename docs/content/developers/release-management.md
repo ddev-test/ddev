@@ -121,13 +121,13 @@ GitHub locks their assets and tags, while the title and notes remain editable.
 
 The repository needs a one-time setup first. See [Repository Settings for Immutable Releases](#repository-settings-for-immutable-releases).
 
-1. Merge the release-prep PR into `main`. Prepare the release notes in the release issue under `## Installation`.
+1. Merge the release-prep PR into `main`. Wait for the **Image build** workflow to publish the versioned images. Prepare the release notes in the release issue under `## Installation`.
 2. On the [signed build and release workflow](https://github.com/ddev/ddev/actions/workflows/main-build.yml), click **Run workflow**, select `main`, and enter the release tag and notes issue number. Leave the previous tag blank to use the latest published stable release for a stable cut or the latest published release for a prerelease. If several comments contain notes, enter the intended comment ID.
-3. Actions checks the image tags at the run's commit, renders the issue notes and GitHub changelog, and builds and signs the packages. Open the `release-notes` and `release-candidate` artifacts on the run to review the notes, packages, SBOMs, and checksums. The version tag and release draft are still absent from GitHub.
-4. A second maintainer selects **Review deployments** and **Approve and deploy**. If the candidate needs a correction, reject it, fix the notes or code, and start a fresh run.
+3. Actions checks the image tags at the run's commit, renders the release notes, and verifies that all versioned images exist on Docker Hub before building and signing the packages. Open the `release-notes` and `release-candidate` artifacts on the run to review the notes, packages, SBOMs, and checksums. The version tag and release draft are still absent from GitHub.
+4. A maintainer listed as a reviewer, who may be the one who started the run, selects **Review deployments** and **Approve and deploy**. If the candidate needs a correction, reject it, fix the notes or code, and start a fresh run.
 5. The publish job creates the tag at the reviewed commit. GoReleaser opens a draft, uploads the reviewed files, and publishes it. The workflow then finishes the downstream publishing and provenance steps.
 
-Verify Homebrew, AUR, and Chocolatey as applicable. Anyone can verify a release and a downloaded asset.
+Check **Verify release distribution** on the workflow run before announcing the release. It verifies the published GitHub assets and checksums, the Docker Hub image tags, Homebrew formula URLs and checksums, and, for stable releases, the GUI cask and Linux packages in Cloudsmith and Gemfury. The summary also reports the outcomes of the publisher, build provenance, and devcontainer jobs. Anyone can verify a release and a downloaded asset.
 
 ```bash
 gh release verify v1.25.6 --repo ddev/ddev
@@ -140,7 +140,9 @@ gh attestation verify ddev_linux-amd64.v1.25.6.tar.gz --repo ddev/ddev
 
 **After approval, before publication.** Rerun failed jobs on the original run. The publish job uses the original candidate, accepts a tag already at the reviewed commit, and can replace assets on its own draft. If the candidate is wrong and the version is already tagged, arrange for a ruleset bypass actor to remove the tag and any draft before starting over.
 
-**Already published.** Finish any work downstream of publication using the published assets.
+**Already published.** Use the **Verify release distribution** summary to identify failed checks or publishing steps. Finish the downstream work using the published assets, then rerun the verification job to recheck the registries. Job outcomes still reflect the original attempt unless those jobs have been rerun.
+
+Set the repository variable `OPEN_RELEASE_DISTRIBUTION_ISSUE` to `true` to open a tracking issue when a published release fails verification. The workflow reuses an existing open issue for the same tag.
 
 * **GoReleaser publishers**: check Homebrew formulas, AUR packages, and the Linux packages on Gemfury and Cloudsmith. Push the missing packages from the release assets.
 * **Attest build provenance**: look for a warning in the job log and regenerate the attestations if needed.
@@ -171,7 +173,7 @@ Each organization needs its own App, because an organization-only App can be ins
 #### 2. Create the `production-release` environment
 
 1. In the repository, open **Settings** > **Environments** > **New environment**, at `https://github.com/ddev/ddev/settings/environments`. Name it `production-release`.
-2. Check **Required reviewers** and add the maintainers who may approve releases. Check **Prevent self-review**.
+2. Check **Required reviewers** and add the maintainers who may approve releases. Leave **Prevent self-review** cleared, so the maintainer who started the run can approve it after reviewing the candidate.
 3. Clear **Allow administrators to bypass configured protection rules**.
 4. Under **Deployment branches and tags**, choose **Selected branches and tags** and add `main`. On `ddev-test/ddev`, add the trial branch instead.
 5. Select **Save protection rules**.
@@ -191,8 +193,10 @@ gh secret set RELEASE_APP_PRIVATE_KEY -R ddev/ddev -e production-release < ~/Dow
 
 #### 4. Protect version tags
 
-1. Open **Settings** > **Rules** > **Rulesets** > **New ruleset** > **New tag ruleset**. Name it `release tags` and set **Enforcement status** to **Active**.
-2. Under **Bypass list**, select **Add bypass** and add the release App only.
+The publish job creates the version tag with the release App's token, so the App must be on the ruleset's bypass list. Without it, **Create the approved tag** fails.
+
+1. Open **Settings** > **Rules** > **Rulesets**, at `https://github.com/ddev/ddev/settings/rules`. If a tag ruleset for `v*` already exists, open it, do steps 2 and 4, and select **Save changes**. Otherwise select **New ruleset** > **New tag ruleset**, name it `release tags`, and set **Enforcement status** to **Active**.
+2. Under **Bypass list**, select **Add bypass**, search for the release App by name, such as `ddev-release-publisher`, and add it with **Always allow**. Remove any other bypass actors, such as the **Repository admin** role.
 3. Under **Target tags**, select **Add target** > **Include by pattern** and enter `v*`.
 4. Check **Restrict creations**, **Restrict updates**, and **Restrict deletions**. Select **Create**.
 
@@ -210,9 +214,11 @@ gh variable list -R ddev/ddev
 gh secret list -R ddev/ddev -e production-release
 # Expect RELEASE_APP_PRIVATE_KEY
 gh api repos/ddev/ddev/environments/production-release --jq '{can_admins_bypass, rules: [.protection_rules[] | {type, prevent_self_review, reviewers: [.reviewers[]?.reviewer.login]}]}'
-# Expect can_admins_bypass: false, and a required_reviewers rule with prevent_self_review: true
-gh api repos/ddev/ddev/rulesets --jq '.[] | select(.target == "tag") | .name'
-# Expect the tag ruleset
+# Expect can_admins_bypass: false, and a required_reviewers rule that lists the release maintainers
+gh api repos/ddev/ddev/rulesets --jq '.[] | select(.target == "tag") | .id'
+# Note the ruleset ID, then show its details
+gh api repos/ddev/ddev/rulesets/<ruleset-id> --jq '{name, enforcement, include: .conditions.ref_name.include, bypass_actors}'
+# Expect enforcement: active, include: ["refs/tags/v*"], and one bypass actor with actor_type: Integration and actor_id equal to RELEASE_APP_ID
 ```
 
 To rotate the key, generate a new key under **Credentials** > **Key pairs**, replace `RELEASE_APP_PRIVATE_KEY`, and delete the old key after a successful release.
@@ -418,7 +424,7 @@ rpm -qlp dist/ddev_*_linux_amd64.rpm
 
 [ddev-test/ddev](https://github.com/ddev-test/ddev) is now set up for actual release testing. It has all or most of the environment variables set up already. It also acts against `ddev-test/homebrew-ddev` and `ddev-test/homebrew-ddev-edge` so you can test Homebrew publishing.
 
-1. Create a branch on `ddev-test/ddev`. Complete the [repository settings](#repository-settings-for-immutable-releases) in the `ddev-test` organization, and allow that branch in the `production-release` environment.
-2. Prepare the version's image tags on that branch and add release notes to an issue on `ddev-test/ddev`. Use a valid v1 prerelease tag so the test stays on the edge distribution channels.
+1. Create a branch ending in `_release_trial` on `ddev-test/ddev`. Complete the [repository settings](#repository-settings-for-immutable-releases) in the `ddev-test` organization, and allow that branch in the `production-release` environment.
+2. Prepare the version's image tags and push the release-prep commit to that branch. Wait for **Image build** to publish the tags to `ddevhq`, or to the namespace configured by `DOCKER_ORG`. Add release notes to an issue on `ddev-test/ddev`. Use a valid v1 prerelease tag so the test stays on the edge distribution channels.
 3. Dispatch the signed build and release workflow on the test branch. Wait for the approval request, inspect the candidate and notes, and confirm the tag and release draft are absent.
-4. Have a second maintainer approve the publish job. Check that the release is immutable, verify its signatures and attestations, and try the published artifacts.
+4. Approve the publish job. The maintainer who dispatched the run may approve it. Check that the release is immutable, verify its signatures and attestations, and try the published artifacts. To start a test project, set `DDEV_DOCKER_ORG` to the trial image namespace, for example `DDEV_DOCKER_ORG=ddevhq ddev start`.

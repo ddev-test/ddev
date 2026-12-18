@@ -70,46 +70,46 @@ func DocsURL(page string) string {
 var WebImg = "ddev/ddev-webserver"
 
 // WebTag defines the default web image tag
-var WebTag = "1ca4ec18d7" // 20261214_release_trial-1ca4ec18d7
+var WebTag = "40e14abf43" // 20261214_release_trial-40e14abf43
 
 // WebTagBranch is the branch WebTag's content was built from.
-var WebTagBranch = "v1.110.1"
+var WebTagBranch = "v1.110.2"
 
 // DBImg defines the default db image used for applications.
 var DBImg = "ddev/ddev-dbserver"
 
 // BaseDBTag is the main tag, DBTag is constructed from it
-var BaseDBTag = "9f5acb6151" // 20261214_release_trial-9f5acb6151
+var BaseDBTag = "82fdf813b7" // 20261214_release_trial-82fdf813b7
 
 // BaseDBTagBranch is the branch BaseDBTag's content was built from.
-var BaseDBTagBranch = "v1.110.1"
+var BaseDBTagBranch = "v1.110.2"
 
 // TraefikRouterImage is image for router
 var TraefikRouterImage = "ddev/ddev-traefik-router"
 
 // TraefikRouterTag is traefik router tag
-var TraefikRouterTag = "e4408a39ca" // 20261214_release_trial-e4408a39ca
+var TraefikRouterTag = "fdf450fd19" // 20261214_release_trial-fdf450fd19
 
 // TraefikRouterTagBranch is the branch TraefikRouterTag's content was built from.
-var TraefikRouterTagBranch = "v1.110.1"
+var TraefikRouterTagBranch = "v1.110.2"
 
 // SSHAuthImage is image for agent
 var SSHAuthImage = "ddev/ddev-ssh-agent"
 
 // SSHAuthTag is ssh-agent auth tag
-var SSHAuthTag = "be724e777f" // 20261214_release_trial-be724e777f
+var SSHAuthTag = "e9b9c7cf8b" // 20261214_release_trial-e9b9c7cf8b
 
 // SSHAuthTagBranch is the branch SSHAuthTag's content was built from.
-var SSHAuthTagBranch = "v1.110.1"
+var SSHAuthTagBranch = "v1.110.2"
 
 // XhguiImage is image for xhgui
 var XhguiImage = "ddev/ddev-xhgui"
 
 // XhguiTag is xhgui tag
-var XhguiTag = "45ba70be6d" // 20261214_release_trial-45ba70be6d
+var XhguiTag = "e668ac3fcd" // 20261214_release_trial-e668ac3fcd
 
 // XhguiTagBranch is the branch XhguiTag's content was built from.
-var XhguiTagBranch = "v1.110.1"
+var XhguiTagBranch = "v1.110.2"
 
 // UtilitiesImage is used in bash scripts
 var UtilitiesImage = "ddev/ddev-utilities:latest"

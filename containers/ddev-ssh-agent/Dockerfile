@@ -34,4 +34,4 @@ VOLUME ${SOCKET_DIR}
 ENTRYPOINT ["/entry.sh"]
 
 CMD ["ssh-agent"]
-# ddev-release-marker: v1.110.1
+# ddev-release-marker: v1.110.2
